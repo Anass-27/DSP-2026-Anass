@@ -3,51 +3,52 @@
 
 ## 1. Objective
 
-The objective of this assignment is to develop a MATLAB
-script that detects metal studs on tires and automatically
-classifies them as studded or non-studded tires.
+The objective of this assignment is to detect metal studs
+on tires using MATLAB image-processing techniques and
+classify the tires as studded or non-studded.
 
-The project combines image preprocessing, intensity
-thresholding, morphological operations and
-connected-component analysis.
+The project combines image preprocessing, thresholding,
+morphological operations and connected-component analysis.
 
 ## 2. Input Images
 
-Two tire images are used:
-
-- studded_tire.jpeg
-- summer_tire.jpg
+Two tire images are used to test the detection method.
 
 | Studded tire | Summer tire |
 |---|---|
 | ![Studded tire](studded_tire.jpeg) | ![Summer tire](summer_tire.jpg) |
 
-## 3. Image Processing Pipeline
+## 3. Image Processing Stages
 
-### 3.1 Image Reading and Resizing
+### 3.1 Read and Resize Images
 
-Both images are loaded using imread and resized to 50%
-of their original dimensions using imresize.
+Both images are loaded using `imread` and resized to 50%
+of their original dimensions using `imresize`.
 
-Resizing reduces the number of pixels and computational
-requirements.
+The original and resized images are displayed for
+comparison. Image dimensions are printed in the
+Command Window.
 
 ### 3.2 Grayscale Conversion
 
-The images are converted to grayscale using rgb2gray.
-The pixel intensities are normalized between 0 and 1
-using im2double.
+The RGB images are converted to grayscale using
+`rgb2gray`. Pixel intensities are normalized between
+0 and 1 using `im2double`.
 
-This simplifies the analysis of dark rubber and bright
-metal regions.
+The minimum, maximum and mean intensity values are
+calculated to support intensity-based analysis.
 
 ### 3.3 Tire Mask Creation
 
-An intensity threshold of 0.5 is used to separate the
-dark tire region from the brighter background.
+A threshold of 0.5 is used to separate the dark tire
+region from the brighter background.
 
-Small unwanted regions are removed, the largest connected
-component is retained, and enclosed holes are filled.
+Small objects are removed using `bwareaopen`, the
+largest connected region is retained using `bwareafilt`,
+and enclosed holes are filled using `imfill`.
+
+The tire area is calculated by counting the foreground
+pixels in the binary mask.
 
 ### 3.4 Candidate Stud Detection
 
@@ -55,31 +56,47 @@ Bright pixels with intensity values greater than 0.7
 are selected inside the tire mask.
 
 A logical AND operation restricts the detection to
-the tire region.
+the tire region and excludes pixels outside the mask.
 
 ### 3.5 Morphological Cleaning
 
-Small connected regions are removed using bwareaopen.
+Small connected regions containing fewer than three
+pixels are removed.
 
-Morphological closing and hole filling are applied to
-improve the candidate regions before further analysis.
+Morphological closing is applied using a disk-shaped
+structuring element with a radius of one pixel.
+
+Enclosed holes are filled, and the cleaned candidate
+mask is restricted to the tire region.
+
+The candidate masks before and after cleaning are
+displayed for comparison.
 
 ### 3.6 Connected-Component Analysis
 
-The bwconncomp function identifies individual connected
-regions in the binary candidate mask.
+The `bwconncomp` function identifies individual
+connected regions using eight-pixel connectivity.
 
-The regionprops function measures the area, perimeter
-and eccentricity of each region.
+The `regionprops` function measures the following
+properties:
+
+- Area
+- Perimeter
+- Eccentricity
+- Centroid
+
+The connected components are visualized using
+`labelmatrix` and `label2rgb`.
+
+### 3.7 Filtering and Counting Metal Studs
+
+Each candidate is evaluated based on its size and shape.
 
 Circularity is calculated using:
 
 C = 4*pi*A/P^2
 
-### 3.7 Filtering and Counting
-
-The following geometric limits are used to identify
-potential metal studs:
+The following filtering limits are applied:
 
 | Parameter | Value |
 |---|---:|
@@ -88,68 +105,93 @@ potential metal studs:
 | Minimum circularity | 0.6 |
 | Maximum eccentricity | 0.85 |
 
-Components satisfying all conditions are added to the
-final detection mask and counted.
+Candidates satisfying all conditions are added to
+the final stud mask and counted.
 
 ### 3.8 Tire Classification
 
-The tire is classified according to the number of
-accepted stud candidates:
+The classification is based on the number of accepted
+stud candidates.
 
-- More than 10: STUDDED TIRE
-- 10 or fewer: NON-STUDDED TIRE
+- More than 10 candidates: STUDDED TIRE
+- 10 or fewer candidates: NON-STUDDED TIRE
 
-Stud density is also calculated by dividing the detected
+Stud density is calculated by dividing the detected
 stud count by the tire area in pixels.
 
 If no tire region is detected, the program reports
 a detection failure.
 
-## 4. Results
+### 3.9 Final Visualization
 
-The program displays three images for each tire:
+The final figure contains three panels:
 
 1. Resized input image
 2. Binary candidate stud mask
-3. Final detection result with highlighted stud boundaries
+3. Final detection result
+
+Accepted stud candidates are highlighted with green
+boundaries. The classification and detected stud
+count are displayed in the figure title.
+
+## 4. Results
 
 ### Studded Tire
 
-![Studded tire result](results/studded_result.png)
+![Studded tire detection](results/studded_tire_result.png)
 
 ### Summer Tire
 
-![Summer tire result](results/summer_result.png)
+![Summer tire detection](results/summer_tire_result.png)
 
-## 5. Discussion
+The intermediate figures show how the images are
+processed at each stage, from resizing and grayscale
+conversion to candidate filtering and classification.
 
-The detection method combines pixel intensity and geometric
-properties to identify potential metal studs.
+## 5. Relation to DSP
 
-Intensity thresholding identifies bright regions, while
-morphological operations help remove unwanted noise.
-Connected-component analysis allows individual regions
-to be evaluated according to their size and shape.
+Image resizing is a spatial resampling operation.
 
-The main limitation is that fixed thresholds are sensitive
-to image resolution, lighting conditions, reflections
-and tire orientation.
+Grayscale conversion simplifies the image into a
+single intensity signal, while thresholding separates
+pixels according to their intensity values.
 
-Adaptive thresholding and improved feature extraction
-could make the detection method more reliable for
-different tire images.
+Morphological operations are nonlinear spatial
+operations that modify the structure of binary images.
 
-## 6. Conclusion
+Connected-component analysis extracts geometric
+features that support image classification.
 
-This assignment demonstrates how image processing and DSP
+## 6. Limitations and Improvements
+
+The detection method uses fixed intensity and
+geometric thresholds. Its performance may therefore
+depend on lighting conditions, image resolution,
+tire orientation and reflections.
+
+Bright reflections may be incorrectly detected as
+studs, while small or dark studs may be missed.
+
+Possible improvements include adaptive thresholding,
+local contrast enhancement and testing with a larger
+collection of tire images.
+
+## 7. Conclusion
+
+This assignment demonstrates how image-processing
 techniques can be combined to develop a simple
-image-based classification system.
+automatic tire classification system.
 
-The program uses thresholding, morphological processing
-and connected-component analysis to detect potential
-metal studs and classify tire images.
+The method uses intensity thresholding, morphological
+processing and geometric feature analysis to identify
+potential metal studs.
 
-## 7. Project Files
+## 8. Software and Tools
+
+- MATLAB Online
+- Image Processing Toolbox
+
+## 9. Project Files
 
 - tire_stud_detector.m
 - studded_tire.jpeg
@@ -157,15 +199,11 @@ metal studs and classify tire images.
 - README.md
 - results/
 
-## 8. Software
+## 10. How to Run
 
-- MATLAB Online
-- Image Processing Toolbox
-
-## 9. How to Run
-
-1. Download the MATLAB script and both tire images.
-2. Place all three files in the same MATLAB folder.
+1. Download the script and both tire images.
+2. Place the files in the same MATLAB folder.
 3. Open tire_stud_detector.m.
 4. Run the script.
-5. Review the figures and Command Window results.
+5. Review the intermediate figures and final results.
+6. Check the classification in the Command Window.
