@@ -1,308 +1,255 @@
-# Lecture 6 – Practical Digital Filtering Assignment
+# Lecture 6 – Practical Digital Filtering
 
-## 1. Objective
+## 1. Introduction
 
-The objective of this assignment is to design, apply and evaluate digital filters using MATLAB. Two different applications are investigated:
+The purpose of this assignment is to investigate practical digital filtering techniques using MATLAB. The assignment consists of two experiments:
 
-- Filtering a synthetic sensor signal containing interference and random noise.
-- Removing unwanted 50 Hz electrical hum from an audio recording.
+- **Part A:** Sensor signal filtering using FIR and IIR low-pass filters.
+- **Part B:** Audio hum reduction using narrow and wide Butterworth band-stop filters.
 
-The assignment compares FIR and IIR filters using time-domain analysis, frequency-domain analysis and numerical measurements.
+The performance of the filters is evaluated using time-domain comparisons, frequency responses, amplitude spectra and numerical measurements.
 
 ## 2. Part A – Sensor Signal Filtering
 
-### 2.1 Signal Generation
+### Signal Generation
 
-A synthetic sensor signal was generated with a sampling frequency of 1000 Hz and a duration of two seconds.
+A synthetic sensor signal was generated using a sampling frequency of 1000 Hz and a duration of two seconds.
 
-The clean signal consists of two frequency components:
+The signal contains the following components:
 
-- 5 Hz with an amplitude of 1.
-- 12 Hz with an amplitude of 0.35.
+| Component | Frequency | Amplitude |
+|---|---:|---:|
+| Useful signal | 5 Hz | 1.00 |
+| Useful signal | 12 Hz | 0.35 |
+| Interference | 50 Hz | 0.35 |
+| Interference | 137 Hz | 0.20 |
+| Gaussian noise | Broadband | 0.25 standard deviation |
 
-To simulate a noisy measurement, interference at 50 Hz and 137 Hz was added together with random Gaussian noise.
+A fixed random seed was used to ensure reproducibility.
 
-A fixed random seed was used to ensure reproducible results.
+### Filter Design
 
-### 2.2 Digital Filter Design
+Two low-pass filters were implemented to remove unwanted interference while preserving the useful signal components.
 
-Two low-pass filters were designed with a cutoff frequency of 20 Hz.
-
-| Parameter | FIR Filter | IIR Filter |
+| Parameter | FIR | Butterworth IIR |
 |---|---|---|
-| Filter type | Low-pass FIR | Butterworth low-pass |
 | Filter order | 60 | 4 |
 | Cutoff frequency | 20 Hz | 20 Hz |
 | Sampling frequency | 1000 Hz | 1000 Hz |
-| Numerator coefficients | 61 | 5 |
-| Denominator coefficients | 1 | 5 |
-| Filtering method | `filtfilt` | `filtfilt` |
+| Filtering function | `filtfilt` | `filtfilt` |
 
-The 20 Hz cutoff was selected because the useful signal components are located at 5 Hz and 12 Hz, while the unwanted periodic interference is located at higher frequencies.
+The cutoff frequency of 20 Hz was selected because the useful signal components are below this frequency, while the periodic interference is located at 50 Hz and 137 Hz.
 
-Both filters were applied using `filtfilt` to perform zero-phase offline filtering.
+The `filtfilt` function was used to perform zero-phase filtering and avoid phase distortion.
 
-### 2.3 Time-Domain Comparison
+### Time-Domain Comparison
 
-![Sensor Time-Domain Comparison](sensor-time-comparison.png)
+![Sensor Time Comparison](sensor-time-comparison.png)
 
-The figure compares the clean signal, noisy input, FIR output and IIR output over a 0.2-second interval.
+The figure compares the original clean signal, noisy signal, FIR filtered signal and IIR filtered signal.
 
-The purpose of this comparison is to evaluate how closely the filtered signals follow the original clean sensor signal and whether the unwanted oscillations are reduced.
+The comparison illustrates how the filters reduce unwanted oscillations and reconstruct the original sensor signal.
 
-### 2.4 Frequency Response
+### Frequency Response
 
 ![Sensor Frequency Response](sensor-frequency-response.png)
 
-The frequency responses show how the FIR and IIR filters attenuate different frequency components.
+The frequency responses show the attenuation characteristics of the two filters.
 
-The Butterworth IIR filter provides a sharper transition between the passband and stopband than the selected FIR filter, despite having a significantly lower filter order.
+The selected Butterworth IIR filter provides a sharper transition between the passband and stopband with a significantly lower filter order.
 
-The plotted responses represent single-pass filtering. Since `filtfilt` applies the filter in both forward and reverse directions, the effective magnitude response is squared.
+The plotted frequency responses represent single-pass filtering. Forward-backward filtering with `filtfilt` squares the magnitude response.
 
-### 2.5 Frequency-Domain Analysis
+### Amplitude Spectra
 
-![Sensor Amplitude Spectra](sensor-spectra.png)
+![Sensor Spectra](sensor-spectra.png)
 
-The Fast Fourier Transform (FFT) was used to calculate the single-sided amplitude spectra of the noisy and filtered signals.
+The Fast Fourier Transform (FFT) was used to analyse the frequency components of the signals.
 
-The main frequency components investigated were:
+The main objective was to preserve the useful 5 Hz and 12 Hz components while reducing interference at 50 Hz and 137 Hz.
 
-| Frequency | Description | Desired Filtering Behaviour |
-|---|---|---|
-| 5 Hz | Main sensor component | Preserve |
-| 12 Hz | Secondary sensor component | Preserve |
-| 50 Hz | Electrical interference | Attenuate |
-| 137 Hz | Additional interference | Attenuate |
+### RMSE Results
 
-The frequency-domain comparison helps identify which components are preserved and which are reduced by the filters.
-
-### 2.6 RMSE Evaluation
-
-Root Mean Square Error (RMSE) was calculated against the known clean signal.
-
-The previously recorded experimental results were:
+The Root Mean Square Error (RMSE) was calculated against the original clean signal.
 
 | Signal | RMSE |
 |---|---:|
-| Noisy input | 0.3801 |
+| Noisy signal | 0.3801 |
 | FIR filtered signal | 0.1056 |
 | IIR filtered signal | 0.0548 |
 
-The IIR filter produced the lowest RMSE, indicating that its output was closer to the clean reference signal in this experiment.
+The recorded results indicate that both filters reduced the reconstruction error. The IIR filter achieved the lowest RMSE and provided better reconstruction of the clean signal in this experiment.
 
-RMSE provides a numerical measure of reconstruction error. However, it does not independently explain which frequency components were affected, whether useful information was removed or whether phase distortion occurred.
-
-### 2.7 FIR and IIR Comparison
+### FIR and IIR Comparison
 
 | Characteristic | FIR | IIR |
 |---|---|---|
 | Filter order | Higher | Lower |
-| Computational requirements per pass | Higher | Lower |
-| Phase response | Linear phase with symmetric coefficients | Generally nonlinear phase |
-| Stability | Inherently stable for finite coefficients | Depends on filter design |
-| Transition behaviour in this experiment | Wider | Sharper |
-| Recorded RMSE | 0.1056 | 0.0548 |
+| Computational requirements | Higher | Lower |
+| Phase response | Linear phase with symmetric coefficients | Generally nonlinear |
+| Stability | Inherently stable | Depends on filter design |
+| Transition width in this experiment | Wider | Narrower |
+| RMSE | 0.1056 | 0.0548 |
 
-The IIR filter was more suitable for the selected sensor filtering requirements because it achieved a lower reconstruction error with fewer coefficients.
-
-An FIR filter may be preferred when predictable linear phase is important. An IIR filter may be preferred when computational efficiency and a sharp frequency transition are required.
+The IIR filter was more effective for the selected sensor signal. However, FIR filters can be preferable in applications where predictable linear phase is important.
 
 ## 3. Part B – Audio Hum Reduction
 
-### 3.1 Audio Preparation
+### Audio Signal Preparation
 
-The built-in MATLAB Handel audio recording was used as the clean reference signal.
+The built-in MATLAB Handel audio recording was used as the original audio signal.
 
-A sinusoidal interference signal at 50 Hz with an amplitude of 0.15 was added to simulate unwanted electrical hum.
+A sinusoidal interference signal with a frequency of 50 Hz and an amplitude of 0.15 was added to simulate electrical hum.
 
-The sampling frequency was checked before designing the filters to ensure that the required stop-band frequencies were below the Nyquist frequency.
+### Band-Stop Filter Design
 
-### 3.2 Band-Stop Filter Design
-
-Two Butterworth band-stop filters were designed to investigate the effect of different stop-band widths.
+Two Butterworth band-stop filters were implemented.
 
 | Parameter | Narrow Filter | Wide Filter |
 |---|---|---|
 | Filter type | Butterworth band-stop | Butterworth band-stop |
-| Butterworth design order | 2 | 2 |
-| Resulting band-stop filter order | 4 | 4 |
-| Lower stop-band edge | 49 Hz | 45 Hz |
-| Upper stop-band edge | 51 Hz | 55 Hz |
-| Stop-band width | 2 Hz | 10 Hz |
+| Design order | 2 | 2 |
+| Resulting filter order | 4 | 4 |
+| Frequency range | 49–51 Hz | 45–55 Hz |
+| Bandwidth | 2 Hz | 10 Hz |
 | Target interference | 50 Hz | 50 Hz |
-| Filtering method | `filtfilt` | `filtfilt` |
+| Filtering function | `filtfilt` | `filtfilt` |
 
-The narrow filter was designed to reduce the 50 Hz interference while preserving nearby audio frequencies.
+The narrow filter was designed to remove the 50 Hz interference while preserving nearby audio frequencies. The wider filter was implemented to investigate the effect of increasing the stop-band width.
 
-The wider filter was included to investigate the trade-off between interference reduction and preservation of useful audio content.
-
-### 3.3 Audio Waveform Comparison
+### Audio Waveform Comparison
 
 ![Audio Waveform Comparison](audio-waveform-comparison.png)
 
-The waveform comparison shows four versions of the audio signal:
+The figure compares the original audio, audio containing electrical hum, narrow-filtered audio and wide-filtered audio.
 
-- Original clean audio.
-- Audio with added 50 Hz hum.
-- Audio filtered using the narrow band-stop filter.
-- Audio filtered using the wide band-stop filter.
-
-All signals are displayed using the same axes to provide a fair comparison.
-
-### 3.4 Audio Frequency Spectrum
+### Audio Spectrum Comparison
 
 ![Audio Spectrum Comparison](audio-spectrum-comparison.png)
 
-The FFT was used to compare the frequency components of the clean, hum-added and filtered audio signals.
+The frequency-domain comparison focuses on the frequency range from 0 to 150 Hz.
 
-The added interference introduces a component around 50 Hz. The band-stop filters are designed to attenuate this component while preserving frequencies outside their stop bands.
+The added electrical hum introduces an unwanted component around 50 Hz. The band-stop filters are designed to attenuate this component while preserving frequencies outside their stop bands.
 
-The spectrum is displayed between 0 and 150 Hz to provide a clearer view of the affected frequency range.
+### Filter Frequency Responses
 
-### 3.5 Filter Frequency Responses
+![Audio Filter Responses](audio-filter-responses.png)
 
-![Audio Filter Frequency Responses](audio-filter-responses.png)
+The frequency responses illustrate the difference between the narrow and wide band-stop filters.
 
-The figure compares the frequency responses of the narrow and wide band-stop filters.
+The narrow filter affects a smaller frequency range, while the wider filter provides attenuation over a broader range around 50 Hz.
 
-The narrow filter affects a smaller frequency range, while the wider filter attenuates a larger range of frequencies around 50 Hz.
+### Attenuation Results
 
-The wider filter may be more suitable when the interference frequency varies, but it can also remove more useful low-frequency audio content.
+The effective filter response at 50 Hz was calculated using the `freqz` function and accounting for forward-backward filtering.
 
-### 3.6 Attenuation at 50 Hz
-
-The frequency response was evaluated at exactly 50 Hz using the MATLAB `freqz` function.
-
-The effective attenuation for forward-backward filtering was calculated using:
-
-`Attenuation = 40 × log10(|H(50 Hz)|)`
-
-The previously recorded results were:
-
-| Filter | Effective Response at 50 Hz |
+| Filter | Calculated Response at 50 Hz |
 |---|---:|
 | Narrow band-stop filter | −160.01 dB |
 | Wide band-stop filter | −104.10 dB |
 
-These values represent the calculated filter response rather than the measured reduction of the complete audio recording.
+These recorded values represent the theoretical effective filter response at exactly 50 Hz, rather than the measured attenuation of the complete audio recording.
 
-Although the narrow filter produced a deeper calculated attenuation at exactly 50 Hz, this does not mean that it will always perform better when the interference frequency changes.
+The narrow filter provides a deeper calculated attenuation at exactly 50 Hz, while the wider filter is less sensitive to small variations in the interference frequency.
 
-### 3.7 Audio Playback
+### Audio Playback
 
-The MATLAB script plays the following audio signals:
+The MATLAB script allows the user to listen to three audio versions:
 
-1. Audio with added 50 Hz hum.
-2. Audio processed using the narrow band-stop filter.
-3. Audio processed using the wide band-stop filter.
+- Audio containing 50 Hz electrical hum.
+- Audio processed using the narrow band-stop filter.
+- Audio processed using the wide band-stop filter.
 
-The same playback gain is applied to all three signals to allow a fair listening comparison.
-
-Audio playback complements the numerical and graphical analysis by helping evaluate whether unwanted hum is reduced and whether useful audio content is affected.
+The same playback gain is used for all three versions to provide a fair listening comparison.
 
 ## 4. Engineering Discussion
 
-### 4.1 Cutoff Frequency Selection
+### Cutoff Frequency Selection
 
-The 20 Hz low-pass cutoff is appropriate because the known useful sensor components are located at 5 Hz and 12 Hz.
+The 20 Hz cutoff frequency was selected to preserve the useful sensor components at 5 Hz and 12 Hz while reducing higher-frequency interference.
 
-This selection assumes that useful measurement information above 20 Hz is not required. In a real sensor system, the useful frequency range should be investigated before selecting the cutoff frequency.
+This assumes that the sensor does not contain useful information above 20 Hz.
 
-### 4.2 Filter Performance
+### Filter Performance
 
-The Butterworth IIR filter achieved the lowest recorded RMSE in the sensor experiment.
+The Butterworth IIR filter achieved better results in the sensor experiment based on the recorded RMSE values and the transition characteristics of its frequency response.
 
-Its frequency response also provides a sharper transition than the selected FIR design. However, filter selection should consider other requirements, including phase response, stability, computational efficiency and signal preservation.
+However, the most suitable filter depends on the application requirements, including computational efficiency, stability, phase response and acceptable delay.
 
-### 4.3 Real-Time Filtering and Latency
+### Real-Time Implementation
 
-The `filtfilt` function performs forward-backward filtering and requires access to future samples. Therefore, it is suitable for offline processing rather than continuous low-latency applications.
+The `filtfilt` function requires access to future samples and is therefore unsuitable for continuous low-latency processing.
 
-For real-time sensor processing, a causal filter could be implemented using the MATLAB `filter` function while maintaining the filter state between incoming data blocks.
+For real-time applications, causal filtering could be implemented using the MATLAB `filter` function while maintaining the filter state between incoming data blocks.
 
-A symmetric FIR filter of order 60 introduces a group delay of 30 samples, corresponding to 30 milliseconds at a sampling frequency of 1000 Hz.
+The selected FIR filter introduces a group delay of 30 samples, corresponding to 30 milliseconds at a sampling frequency of 1000 Hz.
 
-An IIR filter may require fewer computations, but its phase response and frequency-dependent delay must also be considered.
+An IIR filter can provide lower computational requirements, although its nonlinear phase response must be considered.
 
-### 4.4 Electrical Hum and Frequency Variation
+### Narrow and Wide Band-Stop Filters
 
-A narrow band-stop filter is suitable for steady 50 Hz interference because it limits attenuation to a small frequency range.
+A narrow band-stop filter is suitable when the interference frequency remains stable at 50 Hz.
 
-If the interference frequency changes, a wider band-stop filter or an adaptive notch filter could be considered.
+If the interference frequency changes, a wider band-stop filter may provide more reliable interference reduction. However, it may also remove useful audio components close to 50 Hz.
 
-The main trade-off is between interference reduction and preservation of useful audio frequencies.
+An adaptive notch filter could be considered when the interference frequency changes continuously.
 
-### 4.5 Limitations and Possible Improvements
+### Limitations and Improvements
 
-The sensor experiment uses a synthetic signal with known frequency components. Real sensor measurements may contain more complex noise, changing operating conditions and unexpected interference.
+The sensor signal and electrical hum used in this assignment were artificially generated. Real-world signals may contain more complex and variable interference.
 
-The audio experiment also uses artificially generated interference at a fixed frequency.
+Forward-backward filtering can also introduce transient effects near the beginning and end of the signal.
 
 Possible improvements include:
 
-- Testing the filters with real sensor measurements.
-- Investigating different cutoff frequencies and filter orders.
-- Testing audio interference with changing frequencies.
-- Measuring actual audio hum reduction before and after filtering.
-- Comparing offline filtering with real-time implementations.
-- Investigating filtering behaviour near the beginning and end of the signals.
+- Testing the filters using real sensor measurements.
+- Comparing different filter orders and cutoff frequencies.
+- Testing electrical hum with varying frequencies.
+- Measuring actual audio interference reduction.
+- Investigating filtering effects near signal boundaries.
+- Implementing and evaluating real-time filtering.
 
-## 5. MATLAB Requirements
+## 5. Software and Requirements
 
 - MATLAB or MATLAB Online.
 - Signal Processing Toolbox.
-- Built-in Handel audio recording.
+- MATLAB built-in Handel audio recording.
 
-The MATLAB version and installed Signal Processing Toolbox information are displayed when the script is executed.
+The MATLAB version and Signal Processing Toolbox information are displayed in the Command Window when the scripts are executed.
 
 ### MATLAB Functions Used
 
 | Function | Purpose |
 |---|---|
 | `fir1` | FIR filter design |
-| `butter` | Butterworth IIR filter design |
-| `filtfilt` | Zero-phase offline filtering |
+| `butter` | Butterworth filter design |
+| `filtfilt` | Zero-phase filtering |
 | `freqz` | Frequency response analysis |
 | `fft` | Frequency-domain analysis |
 | `sound` | Audio playback |
 | `plot` | Signal visualisation |
-| `table` | Numerical results presentation |
 | `saveas` | Figure export |
 
-## 6. Repository Files
 
-| File | Description |
-|---|---|
-| `Practical_Digital_Filtering.m` | Combined MATLAB implementation of Parts A and B |
-| `sensor-time-comparison.png` | Sensor time-domain comparison |
-| `sensor-frequency-response.png` | FIR and IIR frequency responses |
-| `sensor-spectra.png` | Sensor amplitude spectra |
-| `audio-waveform-comparison.png` | Audio waveform comparison |
-| `audio-spectrum-comparison.png` | Audio frequency spectrum comparison |
-| `audio-filter-responses.png` | Narrow and wide band-stop filter responses |
-| `README.md` | Assignment documentation |
+## 6. How to Run
 
-## 7. How to Run
-
-1. Download the MATLAB script.
+1. Download the MATLAB scripts.
 2. Open MATLAB or MATLAB Online.
-3. Ensure that the Signal Processing Toolbox is available.
-4. Open `Practical_Digital_Filtering.m`.
-5. Run the complete script.
-6. Review the generated figures and numerical results in the Command Window.
-7. Listen to the audio comparisons.
+3. Ensure that the Signal Processing Toolbox is installed.
+4. Run `Part_A_Sensor_Filter.m` to perform the sensor filtering experiment.
+5. Review the generated figures and RMSE results.
+6. Run `Part_B_Audio_Filter.m` to perform the audio filtering experiment.
+7. Review the frequency responses, attenuation results and audio playback.
 
-The script automatically generates the six comparison figures.
+Both scripts automatically generate their corresponding figures. If the exported PNG files cannot be opened, the results can still be viewed directly in MATLAB by running the scripts.
 
-## 8. Conclusion
+## 7. Conclusion
 
-This assignment demonstrated the practical application of digital filtering to sensor and audio signals.
+This assignment demonstrated the practical application of digital filtering in sensor and audio signal processing.
 
-FIR and Butterworth IIR low-pass filters were used to reduce unwanted interference in a synthetic sensor signal. The recorded RMSE results indicated that the selected IIR filter provided better reconstruction of the clean signal.
+The sensor experiment showed that both FIR and IIR filters can reduce unwanted interference and random noise. The selected Butterworth IIR filter achieved the lowest recorded RMSE.
 
-Narrow and wide Butterworth band-stop filters were also investigated for reducing 50 Hz electrical hum in audio.
+The audio experiment demonstrated how narrow and wide band-stop filters can be used to reduce electrical hum and highlighted the trade-off between interference attenuation and preservation of useful audio frequencies.
 
-The experiments demonstrated the importance of selecting suitable filter parameters, analysing signals in both the time and frequency domains, and considering engineering trade-offs related to computational efficiency, phase response, latency and preservation of useful signal components.
-
+The assignment improved understanding of filter design, frequency-domain analysis, signal reconstruction and practical engineering considerations.
 ---
