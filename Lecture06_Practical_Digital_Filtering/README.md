@@ -251,5 +251,4 @@ The sensor experiment showed that both FIR and IIR filters can reduce unwanted i
 
 The audio experiment demonstrated how narrow and wide band-stop filters can be used to reduce electrical hum and highlighted the trade-off between interference attenuation and preservation of useful audio frequencies.
 
-The assignment improved understanding of filter design, frequency-domain analysis, signal reconstruction and practical engineering considerations.
 ---
