@@ -1,8 +1,6 @@
 # Traffic Sign Detection and Recognition Using Digital Image Processing
 
-**Digital Signal Processing – Mini Project**
 
-Savonia University of Applied Sciences
 
 ## 1. Project Description
 
