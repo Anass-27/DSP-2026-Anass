@@ -1,0 +1,14 @@
+Image,Expected Shape,Predicted Shape,Expected Category,Predicted Category,Expected Meaning,Predicted Meaning,Shape Correct,Category Correct,Meaning Correct,Detected Candidates,Time (ms)
+Difficult conditions.jpg,Circle,Circle,Restriction,Restriction,70 km/h,70 km/h,True,True,True,1,2150.9527130001516
+Give way sign.jpg,Inverted triangle,Inverted triangle,Priority,Priority,Give way,Give way,True,True,True,2,96.10371500002657
+Negative test image.jpg,None,None,None,None,No sign,No sign,True,True,True,0,76.00913699934608
+No Entry sign.jpg,Circle,Circle,Prohibition,Prohibition,No entry,No entry,True,True,True,1,486.9732649995058
+obligation sign.png,Circle,Circle,Mandatory,Mandatory,Turn right,Turn right,True,True,True,1,651.7301109997788
+pedestrian sign.png,Square,Square,Information,Information,Pedestrian crossing,Pedestrian crossing,True,True,True,1,366.40809399978025
+priority sign.webp,Diamond,Diamond,Priority,Priority,Priority road,Priority road,True,True,True,1,18.807815999934974
+road works.png,Triangle,Triangle,Warning,Warning,Roadworks,Roadworks,True,True,True,1,3657.2374870002022
+speed limit 30.png,Circle,Circle,Restriction,Restriction,30 km/h,30 km/h,True,True,True,1,322.75544200001605
+Speed limit 40.jpg,Circle,Circle,Restriction,Restriction,40 km/h,40 km/h,True,True,True,1,967.4302900002658
+Stop sign.jpg,Octagon,Octagon,Priority,Priority,STOP,STOP,True,True,True,1,205.8331209991593
+Warning sign.webp,Triangle,Triangle,Warning,Warning,Double bend,Double bend,True,True,True,1,8.976823000011791
+Warning.png,Triangle,Triangle,Warning,Warning,Double bend,Double bend,True,True,True,1,75.21836300020368

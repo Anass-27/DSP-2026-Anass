@@ -1,0 +1,26 @@
+# Python temporary files
+__pycache__/
+*.pyc
+*.pyo
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Colab temporary files
+.config/
+sample_data/
+
+# Temporary archives
+*.zip
+
+# Environment variables
+.env
