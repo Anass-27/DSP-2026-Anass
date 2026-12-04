@@ -13,7 +13,7 @@ processing techniques in Python.
 The system detects traffic signs, identifies their geometric
 shapes, determines their categories and recognises their meanings.
 
-The final implementation (V4) uses rule-based classification,
+The final implementation uses rule-based classification,
 optical character recognition (OCR) and template matching
 without training a deep learning model.
 
@@ -71,7 +71,7 @@ the development images. No separate trained model is required.
 
 ### Development Dataset
 
-The previous V4 evaluation achieved the following results:
+The previous evaluation achieved the following results:
 
 | Metric | Result |
 |---|---:|
